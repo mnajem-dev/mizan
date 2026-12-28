@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '../components/Button'
 import { Field } from '../components/Field'
 import { SampleBadge } from '../components/SampleBadge'
+import { authErrorMessage } from '../lib/auth'
+import { supabase } from '../lib/supabase'
 
 const sample = { costs: 9000, income: 5500 }
 const sampleGap = sample.costs - sample.income
@@ -67,26 +69,44 @@ function GapExample() {
 }
 
 type Errors = { email?: string; password?: string }
+type Notice = { text: string; isError?: boolean }
 
 function AuthForm() {
   const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in')
   const [errors, setErrors] = useState<Errors>({})
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const [busy, setBusy] = useState(false)
   const isSignUp = mode === 'sign-up'
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
-    const found = validate(String(data.get('email')).trim(), String(data.get('password')), isSignUp)
+    const email = String(data.get('email')).trim()
+    const password = String(data.get('password'))
+
+    const found = validate(email, password, isSignUp)
     setErrors(found)
-    // Supabase auth is wired in the next commit.
-    setNotice(found.email || found.password ? '' : 'Accounts aren’t connected yet.')
+    setNotice(null)
+    if (found.email || found.password) return
+
+    setBusy(true)
+    const result = isSignUp
+      ? await supabase.auth.signUp({ email, password })
+      : await supabase.auth.signInWithPassword({ email, password })
+    setBusy(false)
+
+    if (result.error) {
+      setNotice({ text: authErrorMessage(result.error), isError: true })
+    } else if (!result.data.session) {
+      setNotice({ text: `Check your email. We sent a confirmation link to ${email}.` })
+    }
+    // With a session, App.tsx notices the change and opens the profile page.
   }
 
   function switchMode() {
     setMode(isSignUp ? 'sign-in' : 'sign-up')
     setErrors({})
-    setNotice('')
+    setNotice(null)
   }
 
   return (
@@ -103,7 +123,12 @@ function AuthForm() {
           hint={isSignUp ? 'At least 8 characters' : undefined}
           error={errors.password}
         />
-        <Button type="submit">{isSignUp ? 'Create account' : 'Sign in'}</Button>
+        <Button type="submit" disabled={busy}>
+          {isSignUp ? (busy ? 'Creating account…' : 'Create account') : busy ? 'Signing in…' : 'Sign in'}
+        </Button>
+        <p role="status" className={`font-semibold empty:hidden ${notice?.isError ? 'text-shortfall' : ''}`}>
+          {notice?.text}
+        </p>
       </form>
 
       <p className="mt-5 text-muted">
@@ -111,6 +136,7 @@ function AuthForm() {
         <button
           type="button"
           onClick={switchMode}
+          disabled={busy}
           className="cursor-pointer py-2 font-semibold text-accent underline underline-offset-4 hover:text-accent-strong"
         >
           {isSignUp ? 'Sign in' : 'Create an account'}
@@ -118,15 +144,11 @@ function AuthForm() {
       </p>
 
       <div className="mt-6 border-t border-line pt-6">
-        <Button variant="secondary" onClick={() => setNotice('The demo isn’t connected yet.')}>
+        <Button variant="secondary" disabled={busy} onClick={() => setNotice({ text: 'The demo isn’t connected yet.' })}>
           Try the demo
         </Button>
         <p className="mt-3 text-sm text-muted">Look around with a sample student. No account needed.</p>
       </div>
-
-      <p role="status" className="mt-4 min-h-6 font-semibold">
-        {notice}
-      </p>
     </div>
   )
 }
