@@ -19,7 +19,7 @@ export default function App() {
       <Route path="/" element={session ? <Navigate to="/profile" replace /> : <Landing />} />
       <Route
         path="/profile"
-        element={session ? <Profile email={session.user.email ?? ''} /> : <Navigate to="/" replace />}
+        element={session ? <Profile key={session.user.id} userId={session.user.id} /> : <Navigate to="/" replace />}
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

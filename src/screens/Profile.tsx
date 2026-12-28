@@ -1,29 +1,101 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
-import { supabase } from '../lib/supabase'
+import { FIELDS, firstOpenStep, LEVELS, loadProfile, type Profile as ProfileData } from '../lib/profile'
+import ProfileForm from './ProfileForm'
 
-/** Placeholder: the multi-step profile form (screen 2) replaces this. */
-export default function Profile({ email }: { email: string }) {
-  const [signingOut, setSigningOut] = useState(false)
+export default function Profile({ userId }: { userId: string }) {
+  const [profile, setProfile] = useState<ProfileData | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const [params, setParams] = useSearchParams()
 
-  async function signOut() {
-    setSigningOut(true)
-    // 'local' signs out this browser only, and works offline too.
-    await supabase.auth.signOut({ scope: 'local' })
+  useEffect(() => {
+    let current = true
+    loadProfile(userId).then(({ data, error }) => {
+      if (!current) return
+      setProfile(data)
+      setFailed(Boolean(error))
+    })
+    return () => {
+      current = false
+    }
+  }, [userId, attempt])
+
+  function retry() {
+    setFailed(false)
+    setAttempt(attempt + 1)
+  }
+
+  function renderBody() {
+    if (failed) {
+      return (
+        <div role="alert">
+          <h1 className="text-title font-bold">We couldn’t load your profile</h1>
+          <p className="mt-4 mb-8 text-lg text-muted">Check your connection, then try again.</p>
+          <Button onClick={retry}>Try again</Button>
+        </div>
+      )
+    }
+    if (!profile) return <p role="status" className="text-muted">Loading your profile…</p>
+
+    // The step lives in the URL (?step=2) so the browser's Back button works.
+    const asked = Number(params.get('step'))
+    const open = firstOpenStep(profile)
+    if (!open && !(asked >= 1 && asked <= 3)) {
+      return <Summary profile={profile} onEdit={() => setParams({ step: '1' })} />
+    }
+    // Nobody can skip ahead of the first unanswered step.
+    const furthest = open ?? 3
+    const step = asked >= 1 ? Math.min(Math.floor(asked), furthest) : furthest
+
+    return (
+      <ProfileForm
+        userId={userId}
+        profile={profile}
+        step={step}
+        onStep={(next) => setParams(next ? { step: String(next) } : {})}
+        onSaved={setProfile}
+      />
+    )
   }
 
   return (
-    <main className="mx-auto max-w-xl px-6 py-10 sm:py-16">
-      <p className="text-xl font-bold text-accent">Mizan</p>
-      <h1 className="mt-10 text-title font-bold">You’re signed in</h1>
-      <p className="mt-4 text-lg break-words text-muted">
-        Your account is {email}. Setting up your profile comes next.
-      </p>
-      <div className="mt-8 max-w-xs">
-        <Button variant="secondary" onClick={signOut} disabled={signingOut}>
-          {signingOut ? 'Signing out…' : 'Sign out'}
-        </Button>
-      </div>
-    </main>
+    <>
+      <AppHeader />
+      <main className="mx-auto max-w-xl px-6 py-10 sm:py-14">{renderBody()}</main>
+    </>
+  )
+}
+
+function Summary({ profile, onEdit }: { profile: ProfileData; onEdit: () => void }) {
+  const level = LEVELS.find((option) => option.value === profile.level)?.label
+  const field = FIELDS.find((option) => option.value === profile.field)?.label
+  const rows = [
+    ['City', profile.city],
+    ['Institution', profile.institution],
+    ['Level', `${level}, year ${profile.year}`],
+    ['Field', field],
+    ['Programme', profile.programme || 'Not added'],
+    ['Living', profile.living_situation === 'family' ? 'With family' : 'Renting'],
+  ]
+
+  return (
+    <>
+      <h1 className="text-title font-bold">Your profile is ready</h1>
+      <p className="mt-4 text-lg text-muted">Your budget comes next.</p>
+      <dl className="my-8 border-t border-line">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-6 border-b border-line py-4">
+            <dt className="text-muted">{label}</dt>
+            <dd className="min-w-0 text-right font-semibold break-words">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <Button variant="secondary" onClick={onEdit}>
+        Edit profile
+      </Button>
+    </>
   )
 }
