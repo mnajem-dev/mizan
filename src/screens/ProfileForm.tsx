@@ -17,11 +17,12 @@ type ProfileFormProps = {
   userId: string
   profile: Profile
   step: number
-  onStep: (step: number | null) => void
+  onStep: (step: number) => void
+  onFinish: () => void
   onSaved: (profile: Profile) => void
 }
 
-export default function ProfileForm({ userId, profile, step, onStep, onSaved }: ProfileFormProps) {
+export default function ProfileForm({ userId, profile, step, onStep, onFinish, onSaved }: ProfileFormProps) {
   const [draft, setDraft] = useState(() => ({
     city: profile.city ?? 'Nouakchott',
     institution: profile.institution ?? '',
@@ -49,7 +50,7 @@ export default function ProfileForm({ userId, profile, step, onStep, onSaved }: 
     setErrors({})
   }
 
-  function goTo(next: number | null) {
+  function goTo(next: number) {
     setErrors({})
     setSaveFailed(false)
     onStep(next)
@@ -71,7 +72,8 @@ export default function ProfileForm({ userId, profile, step, onStep, onSaved }: 
       return
     }
     onSaved(data)
-    goTo(step === LAST_STEP ? null : step + 1)
+    if (step === LAST_STEP) onFinish()
+    else goTo(step + 1)
   }
 
   function readStep(): { answers: Partial<Profile>; errors: Errors } {

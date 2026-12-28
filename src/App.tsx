@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useSession } from './lib/auth'
+import Budget from './screens/Budget'
 import Landing from './screens/Landing'
 import Profile from './screens/Profile'
 
@@ -16,10 +17,14 @@ export default function App() {
 
   return (
     <Routes>
-      <Route path="/" element={session ? <Navigate to="/profile" replace /> : <Landing />} />
+      <Route path="/" element={session ? <Navigate to="/budget" replace /> : <Landing />} />
       <Route
         path="/profile"
         element={session ? <Profile key={session.user.id} userId={session.user.id} /> : <Navigate to="/" replace />}
+      />
+      <Route
+        path="/budget"
+        element={session ? <Budget key={session.user.id} userId={session.user.id} /> : <Navigate to="/" replace />}
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

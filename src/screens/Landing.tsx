@@ -3,11 +3,11 @@ import { Button } from '../components/Button'
 import { Field } from '../components/Field'
 import { SampleBadge } from '../components/SampleBadge'
 import { authErrorMessage } from '../lib/auth'
+import { formatAmount } from '../lib/format'
 import { supabase } from '../lib/supabase'
 
 const sample = { costs: 9000, income: 5500 }
 const sampleGap = sample.costs - sample.income
-const mru = new Intl.NumberFormat('en-US')
 
 export default function Landing() {
   return (
@@ -39,10 +39,10 @@ function GapExample() {
 
   return (
     <div>
-      <SampleBadge />
+      <SampleBadge onAccent />
       <p className="mt-4">
         <span className="block text-lg">You are short</span>
-        <span className="block text-answer font-bold tracking-tight">{mru.format(sampleGap)}</span>
+        <span className="block text-answer font-bold tracking-tight">{formatAmount(sampleGap)}</span>
         <span className="mt-2 block text-lg">MRU a month</span>
       </p>
 
@@ -50,14 +50,14 @@ function GapExample() {
         <div>
           <div className="mb-2 flex justify-between">
             <dt>Costs</dt>
-            <dd className="font-semibold">{mru.format(sample.costs)} MRU</dd>
+            <dd className="font-semibold">{formatAmount(sample.costs)} MRU</dd>
           </div>
           <div className="h-4 rounded-full bg-white" />
         </div>
         <div>
           <div className="mb-2 flex justify-between">
             <dt>Income</dt>
-            <dd className="font-semibold">{mru.format(sample.income)} MRU</dd>
+            <dd className="font-semibold">{formatAmount(sample.income)} MRU</dd>
           </div>
           <div className="h-4 rounded-full border-2 border-dashed border-on-accent-muted">
             <div className="-m-0.5 h-4 rounded-full bg-white" style={{ width: `${incomeShare}%` }} />
@@ -100,7 +100,7 @@ function AuthForm() {
     } else if (!result.data.session) {
       setNotice({ text: `Check your email. We sent a confirmation link to ${email}.` })
     }
-    // With a session, App.tsx notices the change and opens the profile page.
+    // With a session, App.tsx notices the change and opens the budget, or the profile if it isn't finished.
   }
 
   function switchMode() {

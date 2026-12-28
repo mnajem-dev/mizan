@@ -1,5 +1,11 @@
 import { useState } from 'react'
+import { NavLink } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+
+const LINKS = [
+  { to: '/profile', label: 'Profile' },
+  { to: '/budget', label: 'Budget' },
+]
 
 /** Top bar for every signed-in screen. */
 export function AppHeader() {
@@ -13,8 +19,19 @@ export function AppHeader() {
 
   return (
     <header className="border-b border-line">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
+      <div className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3">
         <p className="text-xl font-bold text-accent">Mizan</p>
+        <nav className="flex flex-1 gap-5">
+          {LINKS.map(({ to, label }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className="flex min-h-11 items-center font-semibold text-muted underline-offset-8 hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:decoration-2"
+            >
+              {label}
+            </NavLink>
+          ))}
+        </nav>
         <button
           type="button"
           onClick={signOut}

@@ -3,6 +3,8 @@ import type { ButtonHTMLAttributes } from 'react'
 const styles = {
   primary: 'bg-accent text-on-accent hover:bg-accent-strong',
   secondary: 'border border-control bg-white text-ink hover:border-accent hover:bg-tint',
+  // For the solid blue block. The focus ring turns white to stay visible.
+  onAccent: 'bg-white text-accent hover:bg-tint focus-visible:outline-on-accent',
 }
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
