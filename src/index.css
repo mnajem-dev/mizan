@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+/* Design tokens. Every screen uses these; no one-off colours in components. */
+@theme {
+  /* Only our own palette exists: bg-blue-500 and friends are switched off. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #141b2d;
+  --color-muted: #566078;
+  --color-control: #7f8aa3;
+  --color-line: #d9dfec;
+  --color-tint: #eef2fb;
+  --color-accent: #23408e;
+  --color-accent-strong: #1a3170;
+  --color-on-accent: #ffffff;
+  --color-on-accent-muted: #cdd8f5;
+  --color-shortfall: #b3401f;
+
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale: body sizes come from Tailwind, these are the big ones. */
+  --text-title: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  --text-title--line-height: 1.12;
+  --text-answer: clamp(3.5rem, 2.2rem + 5.6vw, 6rem);
+  --text-answer--line-height: 0.95;
+
+  /* Spacing uses Tailwind's 4px steps. */
+  --spacing: 0.25rem;
+
+  --radius-control: 0.875rem;
+  --radius-block: 1.75rem;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  input {
+    caret-color: var(--color-accent);
+  }
+}
