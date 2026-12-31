@@ -7,6 +7,7 @@ const LINKS = [
   { to: '/budget', label: 'Budget' },
   { to: '/gap', label: 'Gap' },
   { to: '/scholarships', label: 'Scholarships' },
+  { to: '/plan', label: 'Plan' },
 ]
 
 /** Top bar for every signed-in screen. */
@@ -24,7 +25,7 @@ export function AppHeader() {
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 px-6 py-3">
         <p className="text-xl font-bold text-accent">Mizan</p>
         {/* On phones the links get their own row. */}
-        <nav className="order-last flex w-full gap-5 sm:order-none sm:w-auto sm:flex-1">
+        <nav className="order-last flex w-full flex-wrap justify-between gap-x-2 sm:order-none sm:w-auto sm:flex-1 sm:justify-start sm:gap-x-5">
           {LINKS.map(({ to, label }) => (
             <NavLink
               key={to}

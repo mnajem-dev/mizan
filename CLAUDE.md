@@ -142,7 +142,7 @@ Not done yet (in build order):
 - [x] GitHub Actions workflow: `npm ci`, lint, test, build on every push and PR (green check in the repo)
 - [x] Recharts installed; gap result screen at /gap, linked from the budget screen
 - [x] rates.ts with tests; scholarships screen calling the rpc, amount "for living in <country>", fit reasons, Save, sample badges
-- [ ] Plan screen: saved scholarships, change status, remove
+- [x] Plan screen: saved scholarships, change status, remove
 - [ ] What-if: scenario budget (base_budget_id), one change, side-by-side gap
 - [ ] "Try the demo" wired up (see Open questions) and a seeded demo account for the video
 - [ ] Empty, loading and error states on every screen; phone check

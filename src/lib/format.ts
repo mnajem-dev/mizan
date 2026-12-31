@@ -22,6 +22,11 @@ export function formatDate(date: string, month: 'long' | 'short' = 'long') {
   return new Date(`${date}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month, year: 'numeric' })
 }
 
+/** Today as "2027-03-17", in the student's time zone, to compare with dates from the database. */
+export function today() {
+  return new Date().toLocaleDateString('en-CA')
+}
+
 const regions = new Intl.DisplayNames('en', { type: 'region' })
 
 /** "MU" -> "Mauritius". EU marks programmes that run in several European countries. */

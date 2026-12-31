@@ -3,6 +3,7 @@ import { useSession } from './lib/auth'
 import Budget from './screens/Budget'
 import Gap from './screens/Gap'
 import Landing from './screens/Landing'
+import Plan from './screens/Plan'
 import Profile from './screens/Profile'
 import Scholarships from './screens/Scholarships'
 
@@ -37,6 +38,10 @@ export default function App() {
         element={
           session ? <Scholarships key={session.user.id} userId={session.user.id} /> : <Navigate to="/" replace />
         }
+      />
+      <Route
+        path="/plan"
+        element={session ? <Plan key={session.user.id} userId={session.user.id} /> : <Navigate to="/" replace />}
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

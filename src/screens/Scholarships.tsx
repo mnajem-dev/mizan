@@ -5,7 +5,7 @@ import { LoadError } from '../components/LoadError'
 import { RatesNote } from '../components/RatesNote'
 import { ScholarshipCard } from '../components/ScholarshipCard'
 import type { Student } from '../lib/fitReasons'
-import { loadScholarships, type Scholarship } from '../lib/scholarships'
+import { loadScholarships, type Scholarship, type Status } from '../lib/scholarships'
 import { useLoad } from '../lib/useLoad'
 
 export default function Scholarships({ userId }: { userId: string }) {
@@ -25,7 +25,7 @@ export default function Scholarships({ userId }: { userId: string }) {
             Finding scholarships that fit you…
           </p>
         ) : loaded.matches.length > 0 ? (
-          <Matches student={loaded.student} matches={loaded.matches} savedIds={loaded.savedIds} />
+          <Matches student={loaded.student} matches={loaded.matches} statuses={loaded.statuses} />
         ) : (
           <NoMatches />
         )}
@@ -34,7 +34,10 @@ export default function Scholarships({ userId }: { userId: string }) {
   )
 }
 
-function Matches({ student, matches, savedIds }: { student: Student; matches: Scholarship[]; savedIds: number[] }) {
+type MatchesProps = { student: Student; matches: Scholarship[]; statuses: Map<number, Status> }
+
+function Matches({ student, matches, statuses }: MatchesProps) {
+  const navigate = useNavigate()
   return (
     <>
       <section className="rounded-block bg-accent p-6 text-on-accent sm:p-10">
@@ -64,10 +67,15 @@ function Matches({ student, matches, savedIds }: { student: Student; matches: Sc
             key={scholarship.id}
             scholarship={scholarship}
             student={student}
-            initiallySaved={savedIds.includes(scholarship.id)}
+            status={statuses.get(scholarship.id)}
           />
         ))}
       </ul>
+      <div className="mt-10 sm:max-w-xs">
+        <Button variant="secondary" onClick={() => navigate('/plan')}>
+          Go to my plan
+        </Button>
+      </div>
     </>
   )
 }

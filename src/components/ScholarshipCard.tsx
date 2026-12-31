@@ -1,18 +1,17 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { fitReasons, type Student } from '../lib/fitReasons'
-import { countryName, formatAmount, formatDate } from '../lib/format'
-import { toMru } from '../lib/rates'
-import { saveScholarship, unsaveScholarship, type Scholarship } from '../lib/scholarships'
+import { saveScholarship, unsaveScholarship, type Scholarship, type Status } from '../lib/scholarships'
 import { Button } from './Button'
 import { SampleBadge } from './SampleBadge'
+import { Allowance, Deadline, OfficialPage } from './ScholarshipDetails'
 
-const PER = { monthly: 'a month', yearly: 'a year', once: 'once' }
+type Props = { scholarship: Scholarship; student: Student; status?: Status }
 
-type Props = { scholarship: Scholarship; student: Student; initiallySaved: boolean }
-
-export function ScholarshipCard({ scholarship, student, initiallySaved }: Props) {
-  const { id, name, provider, url, study_country, amount, currency, frequency, deadline, is_sample } = scholarship
-  const [saved, setSaved] = useState(initiallySaved)
+export function ScholarshipCard({ scholarship, student, status }: Props) {
+  const navigate = useNavigate()
+  const { id, name, provider, url, deadline, is_sample } = scholarship
+  const [saved, setSaved] = useState(status !== undefined)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -36,9 +35,7 @@ export function ScholarshipCard({ scholarship, student, initiallySaved }: Props)
           <p className="mt-1 text-muted">{provider}</p>
         </div>
         <p className="mt-4 shrink-0 sm:mt-0 sm:max-w-56 sm:text-right">
-          <span className="block text-2xl font-bold tabular-nums">{formatAmount(toMru(amount, currency))} MRU</span>
-          <span className="block">{PER[frequency]}</span>
-          <span className="block text-muted">for living in {countryName(study_country)}</span>
+          <Allowance scholarship={scholarship} />
         </p>
       </div>
 
@@ -57,27 +54,21 @@ export function ScholarshipCard({ scholarship, student, initiallySaved }: Props)
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-t border-line pt-5">
         <div>
-          {deadline ? (
-            <p className="w-fit rounded-full bg-tint px-4 py-1.5 font-semibold">Apply by {formatDate(deadline)}</p>
-          ) : (
-            <p>Check the page for the deadline</p>
-          )}
-          {url && (
-            <a
-              href={url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4 hover:text-accent-strong"
-            >
-              Official page<span className="sr-only"> of {name}, opens in a new tab</span>
-            </a>
-          )}
+          <Deadline date={deadline} />
+          <OfficialPage name={name} url={url} />
         </div>
         <div className="w-full sm:w-32">
-          <Button variant={saved ? 'secondary' : 'primary'} onClick={toggle} disabled={busy}>
-            {saved ? 'Saved' : 'Save'}
-            <span className="sr-only">{saved ? `: ${name}. Press to remove` : ` ${name}`}</span>
-          </Button>
+          {status === 'applying' || status === 'submitted' ? (
+            // An application under way can only be removed in the plan, so a stray tap can't lose it.
+            <Button variant="secondary" onClick={() => navigate('/plan')}>
+              See in plan<span className="sr-only">: {name}</span>
+            </Button>
+          ) : (
+            <Button variant={saved ? 'secondary' : 'primary'} onClick={toggle} disabled={busy}>
+              {saved ? 'Saved' : 'Save'}
+              <span className="sr-only">{saved ? `: ${name}. Press to remove` : ` ${name}`}</span>
+            </Button>
+          )}
         </div>
       </div>
       <p role="status" className="mt-3 font-semibold text-shortfall empty:hidden">
