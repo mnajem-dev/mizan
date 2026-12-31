@@ -155,7 +155,7 @@ Not done yet (in build order):
 - [x] "Try the demo" wired up (throwaway accounts, tested live 31 Dec)
 - [ ] Seeded demo account for the video
 - [x] Empty, loading and error states on every screen; phone check (375px in a browser, not yet on a real phone)
-- [x] README.md at the repo root (supabase/README.md is only the CLI boilerplate): written 31 Dec, still needs the video link
+- [x] README.md at the repo root: written 31 Dec, still needs the video link
 - [ ] Books figure in the cost template
 
 ## Schedule (one day = one step; tick as you go)
