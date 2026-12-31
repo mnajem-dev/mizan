@@ -14,19 +14,25 @@ import {
   type BudgetItem,
   type TemplateRow,
 } from '../lib/budget'
+import type { LivingSituation } from '../lib/budgetDefaults'
 import { computeGap } from '../lib/computeGap'
 import { formatAmount, formatDate, gapLead, monthName } from '../lib/format'
+import { isFamilyCost, withoutFamilyCosts } from '../lib/whatIf'
+import FamilyCostsNote from './FamilyCostsNote'
 
 /** What counts as a change: everything the student can edit. */
 function snapshot(items: BudgetItem[]) {
   return JSON.stringify(items.map(({ key, label, amount, frequency }) => [key, label, amount, frequency]))
 }
 
-export default function BudgetEditor({ initial, template }: { initial: Budget; template: TemplateRow[] }) {
+type BudgetEditorProps = { initial: Budget; template: TemplateRow[]; living: LivingSituation | null }
+
+export default function BudgetEditor({ initial, template, living }: BudgetEditorProps) {
   const navigate = useNavigate()
   const [budgetId, setBudgetId] = useState(initial.id)
   const [items, setItems] = useState(initial.items)
   const [showErrors, setShowErrors] = useState(false)
+  const [keepFamilyCosts, setKeepFamilyCosts] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveFailed, setSaveFailed] = useState(false)
 
@@ -35,6 +41,9 @@ export default function BudgetEditor({ initial, template }: { initial: Budget; t
   const income = items.filter((item) => item.kind === 'income')
   const nameMissing = items.some((item) => item.category === CUSTOM && !item.label.trim())
   const usesSample = usesSamplePrices(items, template)
+  // Compares with the loaded budget, so typing a new amount never makes the note appear.
+  const askFamilyCosts =
+    living === 'family' && !keepFamilyCosts && initial.items.some(isFamilyCost) && items.some(isFamilyCost)
   const period = [0, initial.months - 1].map((offset) =>
     monthName(initial.startMonth, offset, { month: 'long', year: 'numeric' }),
   )
@@ -92,6 +101,12 @@ export default function BudgetEditor({ initial, template }: { initial: Budget; t
             {usesSample && <SampleBadge />}
           </div>
           {usesSample && <SampleSource template={template} />}
+          {askFamilyCosts && (
+            <FamilyCostsNote
+              onClear={() => setItems(withoutFamilyCosts(items))}
+              onKeep={() => setKeepFamilyCosts(true)}
+            />
+          )}
           <BudgetList items={costs} addLabel="Add a cost" {...listProps('cost')} />
         </section>
 

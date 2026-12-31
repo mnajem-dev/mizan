@@ -18,7 +18,7 @@ export default function Budget({ userId }: { userId: string }) {
         {failed ? (
           <LoadError what="budget" onRetry={retry} />
         ) : loaded?.budget ? (
-          <BudgetEditor initial={loaded.budget} template={loaded.template} />
+          <BudgetEditor initial={loaded.budget} template={loaded.template} living={loaded.living} />
         ) : (
           <p role="status" className="text-muted">
             Loading your budget…
