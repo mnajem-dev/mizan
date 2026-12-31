@@ -158,7 +158,7 @@ Not done yet (in build order):
       month-by-month chart, top 3 cost categories); "See my gap" button on the budget screen
 - [x] **Sat 2 Jan:** (done early, 31 Dec) rates.ts + fitReasons with tests; scholarships screen (rpc, cards,
       deadline chip, amount "for living in <country>", reasons, Save to saved_scholarships, sample badge, "approximate" rate note)
-- [ ] **Sun 3 Jan:** plan screen (status chips); what-if (drop it first if short of time); run the whole flow
+- [x] **Sun 3 Jan:** (done early, 31 Dec) plan screen (status chips); what-if (drop it first if short of time); run the whole flow
       5 times on the live site and fix every bug. **Core frozen tonight**: after this, only fixes and polish.
 - [ ] **Mon 4 Jan:** empty/loading/error states, phone check, sample badges everywhere they apply,
       "Try the demo", README, repo hygiene pass (see Definition of done)
