@@ -155,7 +155,7 @@ Not done yet (in build order):
 - [x] "Try the demo" wired up (throwaway accounts, tested live 31 Dec)
 - [ ] Seeded demo account for the video
 - [ ] Empty, loading and error states on every screen; phone check
-- [ ] README.md at the repo root (supabase/README.md is only the CLI boilerplate)
+- [x] README.md at the repo root (supabase/README.md is only the CLI boilerplate): written 31 Dec, still needs my problem paragraph and the video link
 - [ ] Books figure in the cost template
 
 ## Schedule (one day = one step; tick as you go)
@@ -181,13 +181,13 @@ If we fall behind: drop what-if first. Submitting Fri 8 Jan still leaves 10 days
 README.md (repo root):
 - [ ] The problem in one paragraph, in my words, and who it is for (students in Nouakchott)
 - [ ] Live link, screenshots of the main screens, link to the demo video (I add the link)
-- [ ] Architecture diagram (Mermaid: React on Vercel → Supabase Auth + Postgres with RLS, rpc match_scholarships)
-- [ ] Key decisions: RLS on every table; matching in SQL with security invoker; computeGap as one tested pure function; whole MRU; email + password instead of magic link
-- [ ] Data sources and honesty: what is sample, where each number comes from, rate dates
-- [ ] How to run locally: env vars, `npm install`, `npm run dev`, applying migrations and seed
-- [ ] Tests and CI badge
-- [ ] AI tools used and for what (Claude Code for code, with my review; Claude for planning and data research)
-- [ ] Built during Cosmo Hacks 2026 (from 28 Dec 2026), new code only
+- [x] Architecture diagram (Mermaid: React on Vercel → Supabase Auth + Postgres with RLS, rpc match_scholarships)
+- [x] Key decisions: RLS on every table; matching in SQL with security invoker; computeGap as one tested pure function; whole MRU; email + password instead of magic link
+- [x] Data sources and honesty: what is sample, where each number comes from, rate dates
+- [x] How to run locally: env vars, `npm install`, `npm run dev`, applying migrations and seed
+- [x] Tests and CI badge
+- [x] AI tools used and for what (Claude Code for code, with my review; Claude for planning and data research)
+- [x] Built during Cosmo Hacks 2026 (from 28 Dec 2026), new code only
 
 Repo hygiene:
 - [ ] CI green on `main`; lint, tests and build pass locally
