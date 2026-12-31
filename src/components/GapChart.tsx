@@ -6,7 +6,7 @@ type Point = { name: string; month: string; total: number; fill: string; endLabe
 const tick = { fill: 'var(--color-muted)', fontSize: 12 }
 
 /** One bar per month: the gap so far. Bars above the line mean short, below it money left over. */
-export function GapChart({ running, startMonth }: { running: number[]; startMonth: string }) {
+export default function GapChart({ running, startMonth }: { running: number[]; startMonth: string }) {
   const points = running.map((total, index): Point => ({
     name: monthName(startMonth, index, { month: 'short' }),
     month: monthName(startMonth, index, { month: 'long', year: 'numeric' }),
@@ -45,7 +45,17 @@ export function GapChart({ running, startMonth }: { running: number[]; startMont
           />
           {/* No animation: it would replay, and blank the bars, on every resize. */}
           <Bar dataKey="total" maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false}>
-            <LabelList dataKey="endLabel" position="top" fill="var(--color-ink)" fontSize={16} fontWeight={700} />
+            {/* The white outline keeps grid lines from running through the number. */}
+            <LabelList
+              dataKey="endLabel"
+              position="top"
+              fill="var(--color-ink)"
+              stroke="var(--color-white)"
+              strokeWidth={5}
+              paintOrder="stroke"
+              fontSize={16}
+              fontWeight={700}
+            />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

@@ -1,11 +1,18 @@
+import { lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '../components/Button'
-import { GapChart } from '../components/GapChart'
 import { SampleBadge } from '../components/SampleBadge'
 import { usesSamplePrices, type Budget, type TemplateRow } from '../lib/budget'
 import { computeGap } from '../lib/computeGap'
 import { formatAmount, gapLead, monthName } from '../lib/format'
 import { runningGap, topCosts } from '../lib/gapSummary'
+
+// Recharts is large, so it only loads here. If that fails, the table below still has every number.
+const GapChart = lazy(() =>
+  import('../components/GapChart').catch(() => ({
+    default: () => <p>The chart couldn’t load. Refresh the page, or open the numbers below.</p>,
+  })),
+)
 
 export default function GapResult({ budget, template }: { budget: Budget; template: TemplateRow[] }) {
   const navigate = useNavigate()
@@ -48,7 +55,11 @@ export default function GapResult({ budget, template }: { budget: Budget; templa
           {total.gap < 0 && `By the end of ${lastMonth} you have ${yearly} left in total.`}
           {total.gap === 0 && `By the end of ${lastMonth} your costs and income are equal.`}
         </p>
-        {running.some((amount) => amount !== 0) && <GapChart running={running} startMonth={startMonth} />}
+        {running.some((amount) => amount !== 0) && (
+          <Suspense fallback={<div className="h-70" />}>
+            <GapChart running={running} startMonth={startMonth} />
+          </Suspense>
+        )}
 
         <details className="mt-4">
           <summary className="cursor-pointer py-2 font-semibold text-accent">See the numbers month by month</summary>
