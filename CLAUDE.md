@@ -117,6 +117,14 @@ a null deadline means "no single fixed date" (it still matches; show "check the 
 - `applyChange(items, change)` in src/lib/whatIf.ts — **done**, 3 tests. The what-if: takes the base items and one
   change, returns new items; computeGap runs on both. Side job pay starts empty, the student types it.
 
+## Demo accounts
+- "Try the demo" uses Supabase anonymous sign-in: each visitor gets a throwaway account of their own (picked 31 Dec).
+  The new-user trigger calls `fill_demo_account` (migration 20261231170000), which adds a sample student, a budget
+  and one saved scholarship. Its income, books and fees are made-up examples. DemoBanner says so on every screen.
+- Needs "Allow anonymous sign-ins" on in the Supabase dashboard. The security advisor will then list warnings about
+  anonymous access: expected, because demo visitors use the same RLS rules as everyone and see only their own rows.
+- The recorded video uses a separate, normal demo account.
+
 ## Data
 - Nouakchott cost template (supabase/seed.sql): 6 categories from combien-coute.net, read 28 Dec 2026,
   is_sample = true, labelled "public price sites, Dec 2026, approximate". (Asking classmates was dropped.)
@@ -184,7 +192,7 @@ Repo hygiene:
 - [ ] CI green on `main`; lint, tests and build pass locally
 - [ ] No secrets anywhere in the repo or its history (`git log -p | grep -i -E "service_role|sb_secret"` finds nothing)
 - [ ] No dead code, stray TODOs, console.logs, or placeholder text such as "not connected yet"
-- [ ] package.json description set; a LICENSE (ask me which)
+- [ ] package.json description set; a LICENSE (MIT, picked 31 Dec)
 - [ ] Commit history readable: clear messages, no "fix fix" chains
 
 Deploy checks (I do the dashboard parts; tell me what to check):
@@ -200,11 +208,7 @@ Demo-ready data:
 - [ ] Sample badges visible where data is sample; rates labelled approximate
 
 ## Open questions for me (ask, don't decide)
-- "Try the demo": a shared demo login can be broken by anyone who changes its password or data.
-  One option is Supabase anonymous sign-in, giving each visitor their own throwaway account prefilled with sample data
-  (I would switch on anonymous sign-ins in the Supabase dashboard). Propose the options before building.
 - My monthly books figure, and Supnum's yearly fees for the demo account.
-- Which licence for the repo.
 
 ## Reminders for me only (not for Claude Code to do)
 - Discord: whether past workshop recordings count; takeaways if they do. Thunderstrike workshop Mon 18 Jan 16:30, form right after.

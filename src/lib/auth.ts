@@ -29,6 +29,8 @@ export function authErrorMessage(error: AuthError) {
       return 'This email address can’t be used. Try another one.'
     case 'weak_password':
       return 'This password is too easy to guess. Try a longer one.'
+    case 'anonymous_provider_disabled':
+      return 'The demo is switched off right now. Create a free account instead.'
     case 'over_request_rate_limit':
     case 'over_email_send_rate_limit':
       return 'Too many attempts. Wait a few minutes, then try again.'

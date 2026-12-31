@@ -20,7 +20,7 @@ export default function Landing() {
           </h1>
           <p className="mt-4 max-w-[52ch] text-lg text-on-accent-muted">
             Mizan adds up what studying in Nouakchott costs you, shows your monthly gap, and finds scholarships that
-            could close it.
+            fit you.
           </p>
         </div>
         <GapExample />
@@ -103,6 +103,16 @@ function AuthForm() {
     // With a session, App.tsx notices the change and opens the budget, or the profile if it isn't finished.
   }
 
+  /** Opens a throwaway account of its own. The database fills in the sample student. */
+  async function startDemo() {
+    setErrors({})
+    setNotice(null)
+    setBusy(true)
+    const { error } = await supabase.auth.signInAnonymously()
+    setBusy(false)
+    if (error) setNotice({ text: authErrorMessage(error), isError: true })
+  }
+
   function switchMode() {
     setMode(isSignUp ? 'sign-in' : 'sign-up')
     setErrors({})
@@ -144,7 +154,7 @@ function AuthForm() {
       </p>
 
       <div className="mt-6 border-t border-line pt-6">
-        <Button variant="secondary" disabled={busy} onClick={() => setNotice({ text: 'The demo isn’t connected yet.' })}>
+        <Button variant="secondary" disabled={busy} onClick={startDemo}>
           Try the demo
         </Button>
         <p className="mt-3 text-sm text-muted">Look around with a sample student. No account needed.</p>
