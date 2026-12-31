@@ -3,8 +3,9 @@ import { supabase } from './supabase'
 
 export type Level = 'licence' | 'master'
 
-/** The profile columns the form fills in. The database starts them all as null. */
+/** The profile columns the app uses. The form's answers start as null. */
 export type Profile = {
+  country_code: string // set by the database, not asked in the form
   city: string | null
   institution: string | null
   level: Level | null
@@ -14,7 +15,7 @@ export type Profile = {
   living_situation: LivingSituation | null
 }
 
-const COLUMNS = 'city, institution, level, year, field, programme, living_situation'
+const COLUMNS = 'country_code, city, institution, level, year, field, programme, living_situation'
 
 export const LEVELS: { value: Level; label: string; years: number }[] = [
   { value: 'licence', label: 'Licence', years: 3 },

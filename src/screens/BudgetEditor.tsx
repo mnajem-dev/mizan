@@ -15,7 +15,7 @@ import {
   type TemplateRow,
 } from '../lib/budget'
 import { computeGap } from '../lib/computeGap'
-import { formatAmount, gapLead, monthName } from '../lib/format'
+import { formatAmount, formatDate, gapLead, monthName } from '../lib/format'
 
 /** What counts as a change: everything the student can edit. */
 function snapshot(items: BudgetItem[]) {
@@ -142,14 +142,9 @@ function Answer({ gap }: { gap: number }) {
 }
 
 function SampleSource({ template }: { template: TemplateRow[] }) {
-  const checked = new Date(`${template[0].last_checked}T00:00`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
   return (
     <div className="mb-6 text-muted">
-      <p>We started you with approximate Nouakchott prices from {checked}. Change any that don’t match yours.</p>
+      <p>We started you with approximate Nouakchott prices from {formatDate(template[0].last_checked)}. Change any that don’t match yours.</p>
       <details className="mt-1">
         <summary className="cursor-pointer py-2 font-semibold text-accent">Where these prices come from</summary>
         <ul className="mt-1 space-y-2 text-sm">

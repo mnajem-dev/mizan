@@ -4,6 +4,7 @@ import Budget from './screens/Budget'
 import Gap from './screens/Gap'
 import Landing from './screens/Landing'
 import Profile from './screens/Profile'
+import Scholarships from './screens/Scholarships'
 
 export default function App() {
   const session = useSession()
@@ -30,6 +31,12 @@ export default function App() {
       <Route
         path="/gap"
         element={session ? <Gap key={session.user.id} userId={session.user.id} /> : <Navigate to="/" replace />}
+      />
+      <Route
+        path="/scholarships"
+        element={
+          session ? <Scholarships key={session.user.id} userId={session.user.id} /> : <Navigate to="/" replace />
+        }
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

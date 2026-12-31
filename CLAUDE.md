@@ -72,7 +72,8 @@ their monthly money gap and which scholarships could close it.
    "for living in <country>" and the reasons it fits (e.g. "Licence · Engineering · Mauritania").
    No "closes N% of your gap" (decided 31 Dec): all 9 scholarships pay for living abroad, not in Nouakchott.
    No match %: every result already fits fully.
-6. What-if: change one thing (live with family, 10-hour side job, a saved scholarship) and compare the gap side by side with the base budget.
+6. What-if: change one thing (live with family or a 10-hour side job) and compare the gap side by side with the base budget.
+   No "add a saved scholarship" (dropped 31 Dec): they pay for living abroad, not in Nouakchott.
 7. Save scholarships to a plan with deadline and status (interested / applying / submitted).
 
 Step 6 is the creative hook and the "informed decision" GradBuddy asks for, but steps 1-5 and 7 already make a complete demo.
@@ -84,7 +85,7 @@ Step 6 is the creative hook and the "informed decision" GradBuddy asks for, but 
 | 2 | Profile setup | `/profile` | Multi-step form with step count, defaults filled | Tue 29 Dec | Done |
 | 3 | Budget | `/budget` | Costs and income lists from city template; amount + monthly/yearly/once; running total; saves | Wed 30 Dec | Done |
 | 4 | Gap result | `/gap` | Big monthly gap + yearly total, running-total chart, top categories | Fri 1 Jan | Done |
-| 5 | Scholarships | `/scholarships` | Matched cards: amount "for living in <country>", deadline chip, reasons it fits, Save, sample badge | Sat 2 Jan | Not started (data + function done) |
+| 5 | Scholarships | `/scholarships` | Matched cards: amount "for living in <country>", deadline chip, reasons it fits, Save, sample badge | Sat 2 Jan | Done |
 | 6 | Plan + what-if | `/plan` | Saved scholarships with status; base vs scenario side by side | Sun 3 Jan | Not started |
 
 ## Database (Supabase, project "mizan")
@@ -96,7 +97,7 @@ All six tables exist with RLS on (migration 20261228130000_create_tables.sql). S
 | budgets | id, user_id, name ("Base", "Live with family"), base_budget_id (null for base), start_month, months | owner only; one base budget per user; a what-if points to the same user's base |
 | budget_items | id, budget_id, kind (cost/income), category, label, amount, frequency (monthly/yearly/once) | owner, through the budget's user_id |
 | scholarships | id, name, provider, url, eligible_levels[], eligible_fields[], home_countries[], study_country, amount, currency, frequency, deadline, last_checked, is_sample | signed-in users read. No source_note column: sources are SQL comments in the migration |
-| saved_scholarships | user_id, scholarship_id, status (interested/applying/submitted), note; primary key (user_id, scholarship_id) | owner only (not used by the app yet) |
+| saved_scholarships | user_id, scholarship_id, status (interested/applying/submitted), note; primary key (user_id, scholarship_id) | owner only (Save on the scholarships screen) |
 
 Conventions: an empty eligible_levels / eligible_fields / home_countries list means "open to everyone";
 a null deadline means "no single fixed date" (it still matches; show "check the page").
@@ -110,9 +111,9 @@ a null deadline means "no single fixed date" (it still matches; show "check the 
   Returns fitting scholarships whose deadline is today or later (or has none), soonest first.
 - `runningGap(byMonth)` and `topCosts(items, months)` in src/lib/gapSummary.ts — **done**, 4 tests. Both build on
   computeGap: the chart's "short so far" bars and the biggest costs on the gap screen.
-- Still to write, each a small pure function with Vitest tests:
-  - `toMru(amount, currency)` in src/lib/rates.ts (fixed dated rates; rounds to whole MRU).
-  - `fitReasons(profile, scholarship)` → the "Licence · Computing · Mauritania" chips.
+- `toMru(amount, currency)` in src/lib/rates.ts — **done**, 4 tests (fixed dated rates; rounds to whole MRU).
+- `fitReasons(student, scholarship)` in src/lib/fitReasons.ts — **done**, 2 tests. The "Licence · Any field · Mauritania" chips.
+- Still to write, a small pure function with Vitest tests:
   - What-if scenario builder: takes the base items and one change, returns new items; computeGap runs on both.
 
 ## Data
@@ -120,7 +121,8 @@ a null deadline means "no single fixed date" (it still matches; show "check the 
   is_sample = true, labelled "public price sites, Dec 2026, approximate". (Asking classmates was dropped.)
   Books: my own monthly figure, still to add. Fees: a yearly budget item, not a template row.
 - Scholarships: 9 rows (5 confirmed on official pages, 4 is_sample). Eiffel's 2027 call is closed, so its deadline hides it.
-- Exchange rates: EUR→MRU and USD→MRU, one fixed rate each with date and source, approximate.
+- Exchange rates: 1 EUR = 43.29 MRU, 1 USD = 40.88 MRU (Banque Centrale de Mauritanie, 31 Dec 2026), kept only in
+  src/lib/rates.ts. The RatesNote component shows source and date on every screen with a converted amount.
 
 ## Status on 31 Dec 2026 (checked against the repo and the live project)
 Done:
@@ -137,7 +139,7 @@ Done:
 Not done yet (in build order):
 - [x] GitHub Actions workflow: `npm ci`, lint, test, build on every push and PR (green check in the repo)
 - [x] Recharts installed; gap result screen at /gap, linked from the budget screen
-- [ ] rates.ts with tests; scholarships screen calling the rpc, amount "for living in <country>", fit reasons, Save, sample badges
+- [x] rates.ts with tests; scholarships screen calling the rpc, amount "for living in <country>", fit reasons, Save, sample badges
 - [ ] Plan screen: saved scholarships, change status, remove
 - [ ] What-if: scenario budget (base_budget_id), one change, side-by-side gap
 - [ ] "Try the demo" wired up (see Open questions) and a seeded demo account for the video
@@ -152,14 +154,14 @@ Not done yet (in build order):
 - [x] Thu 31 Dec: no building planned (scholarship data and match function were added anyway)
 - [x] **Fri 1 Jan:** (done early, 31 Dec) GitHub Actions CI; install Recharts; gap result screen (big monthly gap, yearly total,
       month-by-month chart, top 3 cost categories); "See my gap" button on the budget screen
-- [ ] **Sat 2 Jan:** rates.ts + fitReasons with tests; scholarships screen (rpc, cards,
+- [x] **Sat 2 Jan:** (done early, 31 Dec) rates.ts + fitReasons with tests; scholarships screen (rpc, cards,
       deadline chip, amount "for living in <country>", reasons, Save to saved_scholarships, sample badge, "approximate" rate note)
 - [ ] **Sun 3 Jan:** plan screen (status chips); what-if (drop it first if short of time); run the whole flow
       5 times on the live site and fix every bug. **Core frozen tonight**: after this, only fixes and polish.
 - [ ] **Mon 4 Jan:** empty/loading/error states, phone check, sample badges everywhere they apply,
       "Try the demo", README, repo hygiene pass (see Definition of done)
 - [ ] **Tue 5 Jan:** seed the demo account and its data; I rehearse and record a draft video. Fix only what the draft shows.
-- [ ] **Wed 6 Jan:** final checks from the Definition of done; I record the final video and submit on Devpost.
+- [ ] **Wed 6 Jan:** I update the two exchange rates and their date in src/lib/rates.ts; final checks from the Definition of done; I record the final video and submit on Devpost.
 - 7-17 Jan: buffer for fixes only. Devpost allows edits until the deadline. No new features.
 
 If we fall behind: drop what-if first. Submitting Fri 8 Jan still leaves 10 days of margin.
@@ -199,7 +201,6 @@ Demo-ready data:
 - "Try the demo": a shared demo login can be broken by anyone who changes its password or data.
   One option is Supabase anonymous sign-in, giving each visitor their own throwaway account prefilled with sample data
   (I would switch on anonymous sign-ins in the Supabase dashboard). Propose the options before building.
-- EUR→MRU and USD→MRU rates and their date.
 - My monthly books figure, and Supnum's yearly fees for the demo account.
 - Which licence for the repo.
 

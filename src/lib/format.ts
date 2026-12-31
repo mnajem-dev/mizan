@@ -16,3 +16,15 @@ export function gapLead(gap: number) {
   if (gap > 0) return 'You are short'
   return gap < 0 ? 'You have left' : 'You break even'
 }
+
+/** "2027-03-17" -> "17 March 2027" */
+export function formatDate(date: string, month: 'long' | 'short' = 'long') {
+  return new Date(`${date}T00:00`).toLocaleDateString('en-GB', { day: 'numeric', month, year: 'numeric' })
+}
+
+const regions = new Intl.DisplayNames('en', { type: 'region' })
+
+/** "MU" -> "Mauritius". EU marks programmes that run in several European countries. */
+export function countryName(code: string) {
+  return code === 'EU' ? 'Europe' : regions.of(code)!
+}

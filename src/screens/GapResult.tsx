@@ -107,7 +107,8 @@ export default function GapResult({ budget, template }: { budget: Budget; templa
         </section>
       )}
 
-      <div className="mt-14 sm:max-w-xs">
+      <div className="mt-14 space-y-3 sm:max-w-xs">
+        <Button onClick={() => navigate('/scholarships')}>See scholarships that fit me</Button>
         <Button variant="secondary" onClick={() => navigate('/budget')}>
           Change my budget
         </Button>
