@@ -69,7 +69,8 @@ their monthly money gap and which scholarships could close it.
    Income: family, scholarship, side job. Each item is monthly, yearly or once.
 4. Gap: "You are short X MRU a month, Y over the academic year", month-by-month chart, biggest cost categories.
 5. Scholarships matching level, field and country, each with amount (in MRU, approximate), deadline,
-   "closes N% of your gap" and the reasons it fits (e.g. "Licence · Engineering · Mauritania").
+   "for living in <country>" and the reasons it fits (e.g. "Licence · Engineering · Mauritania").
+   No "closes N% of your gap" (decided 31 Dec): all 9 scholarships pay for living abroad, not in Nouakchott.
    No match %: every result already fits fully.
 6. What-if: change one thing (live with family, 10-hour side job, a saved scholarship) and compare the gap side by side with the base budget.
 7. Save scholarships to a plan with deadline and status (interested / applying / submitted).
@@ -83,7 +84,7 @@ Step 6 is the creative hook and the "informed decision" GradBuddy asks for, but 
 | 2 | Profile setup | `/profile` | Multi-step form with step count, defaults filled | Tue 29 Dec | Done |
 | 3 | Budget | `/budget` | Costs and income lists from city template; amount + monthly/yearly/once; running total; saves | Wed 30 Dec | Done |
 | 4 | Gap result | `/gap` | Big monthly gap + yearly total, running-total chart, top categories | Fri 1 Jan | Done |
-| 5 | Scholarships | `/scholarships` | Matched cards: amount, deadline chip, "closes N% of your gap", reasons it fits, Save, sample badge | Sat 2 Jan | Not started (data + function done) |
+| 5 | Scholarships | `/scholarships` | Matched cards: amount "for living in <country>", deadline chip, reasons it fits, Save, sample badge | Sat 2 Jan | Not started (data + function done) |
 | 6 | Plan + what-if | `/plan` | Saved scholarships with status; base vs scenario side by side | Sun 3 Jan | Not started |
 
 ## Database (Supabase, project "mizan")
@@ -111,8 +112,6 @@ a null deadline means "no single fixed date" (it still matches; show "check the 
   computeGap: the chart's "short so far" bars and the biggest costs on the gap screen.
 - Still to write, each a small pure function with Vitest tests:
   - `toMru(amount, currency)` in src/lib/rates.ts (fixed dated rates; rounds to whole MRU).
-  - `gapCoverage(monthlyGapMru, scholarship)` → "closes N% of your gap" (monthly-equivalent amount; cap at 100%
-    and say "covers your whole gap"; show nothing to close when the gap is 0 or less).
   - `fitReasons(profile, scholarship)` → the "Licence · Computing · Mauritania" chips.
   - What-if scenario builder: takes the base items and one change, returns new items; computeGap runs on both.
 
@@ -138,7 +137,7 @@ Done:
 Not done yet (in build order):
 - [x] GitHub Actions workflow: `npm ci`, lint, test, build on every push and PR (green check in the repo)
 - [x] Recharts installed; gap result screen at /gap, linked from the budget screen
-- [ ] rates.ts with tests; scholarships screen calling the rpc, coverage %, fit reasons, Save, sample badges
+- [ ] rates.ts with tests; scholarships screen calling the rpc, amount "for living in <country>", fit reasons, Save, sample badges
 - [ ] Plan screen: saved scholarships, change status, remove
 - [ ] What-if: scenario budget (base_budget_id), one change, side-by-side gap
 - [ ] "Try the demo" wired up (see Open questions) and a seeded demo account for the video
@@ -153,8 +152,8 @@ Not done yet (in build order):
 - [x] Thu 31 Dec: no building planned (scholarship data and match function were added anyway)
 - [x] **Fri 1 Jan:** (done early, 31 Dec) GitHub Actions CI; install Recharts; gap result screen (big monthly gap, yearly total,
       month-by-month chart, top 3 cost categories); "See my gap" button on the budget screen
-- [ ] **Sat 2 Jan:** rates.ts + gapCoverage + fitReasons with tests; scholarships screen (rpc, cards,
-      deadline chip, "closes N% of your gap", reasons, Save to saved_scholarships, sample badge, "approximate" rate note)
+- [ ] **Sat 2 Jan:** rates.ts + fitReasons with tests; scholarships screen (rpc, cards,
+      deadline chip, amount "for living in <country>", reasons, Save to saved_scholarships, sample badge, "approximate" rate note)
 - [ ] **Sun 3 Jan:** plan screen (status chips); what-if (drop it first if short of time); run the whole flow
       5 times on the live site and fix every bug. **Core frozen tonight**: after this, only fixes and polish.
 - [ ] **Mon 4 Jan:** empty/loading/error states, phone check, sample badges everywhere they apply,
