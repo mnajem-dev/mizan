@@ -82,7 +82,7 @@ Step 6 is the creative hook and the "informed decision" GradBuddy asks for, but 
 ## Screens (build in this order)
 | # | Screen | Route | Shows | Due | Status |
 |---|---|---|---|---|---|
-| 1 | Landing + sign in | `/` | One sentence on the problem, sign in / sign up, "Try the demo" | Mon 28 Dec | Done, except "Try the demo" (shows "not connected yet") |
+| 1 | Landing + sign in | `/` | One sentence on the problem, sign in / sign up, "Try the demo" | Mon 28 Dec | Done |
 | 2 | Profile setup | `/profile` | Multi-step form with step count, defaults filled | Tue 29 Dec | Done |
 | 3 | Budget | `/budget` | Costs and income lists from city template; amount + monthly/yearly/once; running total; saves | Wed 30 Dec | Done |
 | 4 | Gap result | `/gap` | Big monthly gap + yearly total, running-total chart, top categories | Fri 1 Jan | Done |
@@ -152,7 +152,8 @@ Not done yet (in build order):
 - [x] rates.ts with tests; scholarships screen calling the rpc, amount "for living in <country>", fit reasons, Save, sample badges
 - [x] Plan screen: saved scholarships, change status, remove
 - [x] What-if: one change, side-by-side gap (worked out live, not saved)
-- [ ] "Try the demo" wired up (see Open questions) and a seeded demo account for the video
+- [x] "Try the demo" wired up (throwaway accounts, tested live 31 Dec)
+- [ ] Seeded demo account for the video
 - [ ] Empty, loading and error states on every screen; phone check
 - [ ] README.md at the repo root (supabase/README.md is only the CLI boilerplate)
 - [ ] Books figure in the cost template
