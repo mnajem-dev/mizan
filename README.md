@@ -12,7 +12,7 @@
 
 ## The problem
 
-<!-- PROBLEM: replace this comment with the paragraph in my own words. -->
+In Nouakchott, when money runs short, students usually skip lunch at school or ask their family for more. I've seen this with my classmates at SupNum. Most of us also don't know which scholarships we could get, or only hear about them after the deadline. That is why I built Mizan.
 
 Mizan is for students in Nouakchott, at Licence (bachelor's) or Master level, who want to see the cost of a whole academic year before it starts to hurt.
 

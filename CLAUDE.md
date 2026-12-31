@@ -155,7 +155,7 @@ Not done yet (in build order):
 - [x] "Try the demo" wired up (throwaway accounts, tested live 31 Dec)
 - [ ] Seeded demo account for the video
 - [ ] Empty, loading and error states on every screen; phone check
-- [x] README.md at the repo root (supabase/README.md is only the CLI boilerplate): written 31 Dec, still needs my problem paragraph and the video link
+- [x] README.md at the repo root (supabase/README.md is only the CLI boilerplate): written 31 Dec, still needs the video link
 - [ ] Books figure in the cost template
 
 ## Schedule (one day = one step; tick as you go)
@@ -179,7 +179,7 @@ If we fall behind: drop what-if first. Submitting Fri 8 Jan still leaves 10 days
 
 ## Definition of done for submission
 README.md (repo root):
-- [ ] The problem in one paragraph, in my words, and who it is for (students in Nouakchott)
+- [x] The problem in one paragraph, in my words, and who it is for (students in Nouakchott)
 - [ ] Live link, screenshots of the main screens, link to the demo video (I add the link)
 - [x] Architecture diagram (Mermaid: React on Vercel → Supabase Auth + Postgres with RLS, rpc match_scholarships)
 - [x] Key decisions: RLS on every table; matching in SQL with security invoker; computeGap as one tested pure function; whole MRU; email + password instead of magic link
