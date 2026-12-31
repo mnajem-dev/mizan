@@ -75,7 +75,7 @@ function AuthForm() {
   const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in')
   const [errors, setErrors] = useState<Errors>({})
   const [notice, setNotice] = useState<Notice | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<'form' | 'demo' | null>(null)
   const isSignUp = mode === 'sign-up'
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -89,11 +89,11 @@ function AuthForm() {
     setNotice(null)
     if (found.email || found.password) return
 
-    setBusy(true)
+    setBusy('form')
     const result = isSignUp
       ? await supabase.auth.signUp({ email, password })
       : await supabase.auth.signInWithPassword({ email, password })
-    setBusy(false)
+    setBusy(null)
 
     if (result.error) {
       setNotice({ text: authErrorMessage(result.error), isError: true })
@@ -107,9 +107,9 @@ function AuthForm() {
   async function startDemo() {
     setErrors({})
     setNotice(null)
-    setBusy(true)
+    setBusy('demo')
     const { error } = await supabase.auth.signInAnonymously()
-    setBusy(false)
+    setBusy(null)
     if (error) setNotice({ text: authErrorMessage(error), isError: true })
   }
 
@@ -133,8 +133,10 @@ function AuthForm() {
           hint={isSignUp ? 'At least 8 characters' : undefined}
           error={errors.password}
         />
-        <Button type="submit" disabled={busy}>
-          {isSignUp ? (busy ? 'Creating account…' : 'Create account') : busy ? 'Signing in…' : 'Sign in'}
+        <Button type="submit" disabled={busy !== null}>
+          {isSignUp
+            ? busy === 'form' ? 'Creating account…' : 'Create account'
+            : busy === 'form' ? 'Signing in…' : 'Sign in'}
         </Button>
         <p role="status" className={`font-semibold empty:hidden ${notice?.isError ? 'text-shortfall' : ''}`}>
           {notice?.text}
@@ -146,7 +148,7 @@ function AuthForm() {
         <button
           type="button"
           onClick={switchMode}
-          disabled={busy}
+          disabled={busy !== null}
           className="cursor-pointer py-2 font-semibold text-accent underline underline-offset-4 hover:text-accent-strong"
         >
           {isSignUp ? 'Sign in' : 'Create an account'}
@@ -154,8 +156,8 @@ function AuthForm() {
       </p>
 
       <div className="mt-6 border-t border-line pt-6">
-        <Button variant="secondary" disabled={busy} onClick={startDemo}>
-          Try the demo
+        <Button variant="secondary" disabled={busy !== null} onClick={startDemo}>
+          {busy === 'demo' ? 'Opening the demo…' : 'Try the demo'}
         </Button>
         <p className="mt-3 text-sm text-muted">Look around with a sample student. No account needed.</p>
       </div>
