@@ -80,7 +80,7 @@ export function starterItems(template: TemplateRow[], living: Profile['living_si
 /** Loads the saved budget, or prepares a starter one. budget is null if the profile isn't finished. */
 export async function loadBudget(userId: string) {
   const { data: profile } = await loadProfile(userId).throwOnError()
-  if (firstOpenStep(profile)) return { budget: null, template: [] }
+  if (firstOpenStep(profile)) return { budget: null, template: [], living: null }
 
   const [{ data: template }, { data: saved }] = await Promise.all([
     supabase
@@ -112,7 +112,7 @@ export async function loadBudget(userId: string) {
         months: ACADEMIC_MONTHS,
         items: starterItems(template, profile.living_situation),
       }
-  return { budget, template }
+  return { budget, template, living: profile.living_situation }
 }
 
 export async function createBudget({ startMonth, months }: Budget): Promise<string> {

@@ -1,14 +1,23 @@
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
 import { LoadError } from '../components/LoadError'
 import { PlanCard } from '../components/PlanCard'
 import { RatesNote } from '../components/RatesNote'
+import { loadBudget } from '../lib/budget'
 import { loadPlan, type SavedScholarship } from '../lib/scholarships'
 import { useLoad } from '../lib/useLoad'
+import WhatIf from './WhatIf'
+
+async function loadScreen(userId: string) {
+  const [saved, budgetData] = await Promise.all([loadPlan(), loadBudget(userId)])
+  return { saved, ...budgetData }
+}
 
 export default function Plan({ userId }: { userId: string }) {
-  const { loaded, failed, retry } = useLoad(loadPlan, userId)
+  const { loaded, failed, retry } = useLoad(loadScreen, userId)
+
+  if (loaded && !loaded.budget) return <Navigate to="/profile" replace />
 
   return (
     <>
@@ -16,12 +25,15 @@ export default function Plan({ userId }: { userId: string }) {
       <main className="mx-auto max-w-3xl px-6 py-10 sm:py-14">
         {failed ? (
           <LoadError what="plan" onRetry={retry} />
-        ) : !loaded ? (
+        ) : !loaded?.budget ? (
           <p role="status" className="text-muted">
             Loading your plan…
           </p>
         ) : (
-          <SavedList saved={loaded} />
+          <>
+            <SavedList saved={loaded.saved} />
+            <WhatIf budget={loaded.budget} template={loaded.template} living={loaded.living} />
+          </>
         )}
       </main>
     </>

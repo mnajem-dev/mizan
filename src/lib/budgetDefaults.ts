@@ -3,7 +3,7 @@ export type LivingSituation = 'family' | 'renting'
 type TemplateCost = { category: string; monthly_amount: number }
 
 /** Costs the family already covers when a student lives at home. */
-const COVERED_BY_FAMILY = ['rent', 'utilities', 'groceries']
+export const COVERED_BY_FAMILY = ['rent', 'utilities', 'groceries']
 
 /**
  * Starting monthly amount for each cost in the city template.

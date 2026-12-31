@@ -87,7 +87,7 @@ Step 6 is the creative hook and the "informed decision" GradBuddy asks for, but 
 | 3 | Budget | `/budget` | Costs and income lists from city template; amount + monthly/yearly/once; running total; saves | Wed 30 Dec | Done |
 | 4 | Gap result | `/gap` | Big monthly gap + yearly total, running-total chart, top categories | Fri 1 Jan | Done |
 | 5 | Scholarships | `/scholarships` | Matched cards: amount "for living in <country>", deadline chip, reasons it fits, Save, sample badge | Sat 2 Jan | Done |
-| 6 | Plan + what-if | `/plan` | Saved scholarships with status; base vs scenario side by side | Sun 3 Jan | Not started |
+| 6 | Plan + what-if | `/plan` | Saved scholarships with status; base vs scenario side by side | Sun 3 Jan | Done |
 
 ## Database (Supabase, project "mizan")
 All six tables exist with RLS on (migration 20261228130000_create_tables.sql). Signed-out visitors get nothing.
@@ -95,7 +95,7 @@ All six tables exist with RLS on (migration 20261228130000_create_tables.sql). S
 |---|---|---|
 | profiles | id (= auth.users.id), full_name, country_code, city, institution, programme, field, level, year, living_situation, currency | owner reads/updates; row created by the `handle_new_user` trigger |
 | cost_templates | id, country_code, city, category, monthly_amount, source_note, last_checked, is_sample | signed-in users read; no writes from the app |
-| budgets | id, user_id, name ("Base", "Live with family"), base_budget_id (null for base), start_month, months | owner only; one base budget per user; a what-if points to the same user's base |
+| budgets | id, user_id, name ("Base", "Live with family"), base_budget_id (null for base), start_month, months | owner only; one base budget per user; a what-if could point to the same user's base (base_budget_id is unused: the what-if isn't saved) |
 | budget_items | id, budget_id, kind (cost/income), category, label, amount, frequency (monthly/yearly/once) | owner, through the budget's user_id |
 | scholarships | id, name, provider, url, eligible_levels[], eligible_fields[], home_countries[], study_country, amount, currency, frequency, deadline, last_checked, is_sample | signed-in users read. No source_note column: sources are SQL comments in the migration |
 | saved_scholarships | user_id, scholarship_id, status (interested/applying/submitted), note; primary key (user_id, scholarship_id) | owner only (Save on the scholarships screen) |
@@ -114,8 +114,8 @@ a null deadline means "no single fixed date" (it still matches; show "check the 
   computeGap: the chart's "short so far" bars and the biggest costs on the gap screen.
 - `toMru(amount, currency)` in src/lib/rates.ts — **done**, 4 tests (fixed dated rates; rounds to whole MRU).
 - `fitReasons(student, scholarship)` in src/lib/fitReasons.ts — **done**, 2 tests. The "Licence · Any field · Mauritania" chips.
-- Still to write, a small pure function with Vitest tests:
-  - What-if scenario builder: takes the base items and one change, returns new items; computeGap runs on both.
+- `applyChange(items, change)` in src/lib/whatIf.ts — **done**, 3 tests. The what-if: takes the base items and one
+  change, returns new items; computeGap runs on both. Side job pay starts empty, the student types it.
 
 ## Data
 - Nouakchott cost template (supabase/seed.sql): 6 categories from combien-coute.net, read 28 Dec 2026,
@@ -143,7 +143,7 @@ Not done yet (in build order):
 - [x] Recharts installed; gap result screen at /gap, linked from the budget screen
 - [x] rates.ts with tests; scholarships screen calling the rpc, amount "for living in <country>", fit reasons, Save, sample badges
 - [x] Plan screen: saved scholarships, change status, remove
-- [ ] What-if: scenario budget (base_budget_id), one change, side-by-side gap
+- [x] What-if: one change, side-by-side gap (worked out live, not saved)
 - [ ] "Try the demo" wired up (see Open questions) and a seeded demo account for the video
 - [ ] Empty, loading and error states on every screen; phone check
 - [ ] README.md at the repo root (supabase/README.md is only the CLI boilerplate)
