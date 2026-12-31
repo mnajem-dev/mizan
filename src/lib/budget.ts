@@ -38,6 +38,14 @@ export function categoryLabel(category: string) {
   return LABELS[category] ?? category
 }
 
+/** True while any cost is still the untouched city price, so the screen shows the sample badge. */
+export function usesSamplePrices(items: BudgetItem[], template: TemplateRow[]) {
+  return items.some((item) => {
+    const row = template.find((candidate) => candidate.category === item.category)
+    return row?.is_sample && item.kind === 'cost' && item.amount > 0 && item.amount === row.monthly_amount
+  })
+}
+
 type NewItem = Omit<BudgetItem, 'key' | 'id'>
 
 export function newItem(item: NewItem): BudgetItem {
@@ -118,7 +126,7 @@ export async function createBudget({ startMonth, months }: Budget): Promise<stri
 }
 
 /**
- * Makes the database match the list, and returns the ids of newly added items by key.
+ * Makes the database match the list.
  * New items go last: if an earlier step fails, trying again can't add them twice.
  */
 export async function saveItems(budgetId: string, items: BudgetItem[]) {
@@ -143,10 +151,5 @@ export async function saveItems(budgetId: string, items: BudgetItem[]) {
   }
   await removal.throwOnError()
 
-  const ids = new Map<string, number>()
-  if (added.length > 0) {
-    const { data } = await supabase.from('budget_items').insert(added.map(toRow)).select('id').throwOnError()
-    data.forEach((row, index) => ids.set(added[index].key, row.id))
-  }
-  return ids
+  if (added.length > 0) await supabase.from('budget_items').insert(added.map(toRow)).throwOnError()
 }

@@ -28,9 +28,9 @@ their monthly money gap and which scholarships could close it.
 
 ## Stack
 - React + TypeScript with Vite (not Next.js; there is no server rendering to show). React Router.
-- Tailwind CSS v4 (tokens in src/index.css `@theme`), Recharts for charts (not installed yet).
+- Tailwind CSS v4 (tokens in src/index.css `@theme`), Recharts for charts.
 - Supabase: Postgres, Auth with email + password (no magic link), RLS on every table.
-- Vitest for tests, oxlint for lint. GitHub Actions must run lint, tests and build on every push (not set up yet).
+- Vitest for tests, oxlint for lint. GitHub Actions runs lint, tests and build on every push.
 - Deployed on Vercel: every push to `main` deploys production at https://mizan-sigma-five.vercel.app.
 
 ## Rules
@@ -82,7 +82,7 @@ Step 6 is the creative hook and the "informed decision" GradBuddy asks for, but 
 | 1 | Landing + sign in | `/` | One sentence on the problem, sign in / sign up, "Try the demo" | Mon 28 Dec | Done, except "Try the demo" (shows "not connected yet") |
 | 2 | Profile setup | `/profile` | Multi-step form with step count, defaults filled | Tue 29 Dec | Done |
 | 3 | Budget | `/budget` | Costs and income lists from city template; amount + monthly/yearly/once; running total; saves | Wed 30 Dec | Done |
-| 4 | Gap result | `/gap` | Big monthly gap + yearly total, chart, top categories | Fri 1 Jan | Not started |
+| 4 | Gap result | `/gap` | Big monthly gap + yearly total, running-total chart, top categories | Fri 1 Jan | Done |
 | 5 | Scholarships | `/scholarships` | Matched cards: amount, deadline chip, "closes N% of your gap", reasons it fits, Save, sample badge | Sat 2 Jan | Not started (data + function done) |
 | 6 | Plan + what-if | `/plan` | Saved scholarships with status; base vs scenario side by side | Sun 3 Jan | Not started |
 
@@ -107,6 +107,8 @@ a null deadline means "no single fixed date" (it still matches; show "check the 
 - `match_scholarships(profile_id)` — **done** (migration 20261231120000, applied to the live project).
   SQL function with `security invoker`, so RLS still applies; call it with `supabase.rpc('match_scholarships', { profile_id })`.
   Returns fitting scholarships whose deadline is today or later (or has none), soonest first.
+- `runningGap(byMonth)` and `topCosts(items, months)` in src/lib/gapSummary.ts — **done**, 4 tests. Both build on
+  computeGap: the chart's "short so far" bars and the biggest costs on the gap screen.
 - Still to write, each a small pure function with Vitest tests:
   - `toMru(amount, currency)` in src/lib/rates.ts (fixed dated rates; rounds to whole MRU).
   - `gapCoverage(monthlyGapMru, scholarship)` → "closes N% of your gap" (monthly-equivalent amount; cap at 100%
@@ -134,8 +136,8 @@ Done:
 - [x] Vercel production deploy follows `main`; env vars set for Production
 
 Not done yet (in build order):
-- [ ] GitHub Actions workflow: `npm ci`, lint, test, build on every push and PR (green check in the repo)
-- [ ] Recharts installed; gap result screen at /gap, linked from the budget screen
+- [x] GitHub Actions workflow: `npm ci`, lint, test, build on every push and PR (green check in the repo)
+- [x] Recharts installed; gap result screen at /gap, linked from the budget screen
 - [ ] rates.ts with tests; scholarships screen calling the rpc, coverage %, fit reasons, Save, sample badges
 - [ ] Plan screen: saved scholarships, change status, remove
 - [ ] What-if: scenario budget (base_budget_id), one change, side-by-side gap
@@ -149,7 +151,7 @@ Not done yet (in build order):
 - [x] Tue 29 Dec: cost template seed, profile screen
 - [x] Wed 30 Dec: budget screen, saving to Supabase
 - [x] Thu 31 Dec: no building planned (scholarship data and match function were added anyway)
-- [ ] **Fri 1 Jan:** GitHub Actions CI; install Recharts; gap result screen (big monthly gap, yearly total,
+- [x] **Fri 1 Jan:** (done early, 31 Dec) GitHub Actions CI; install Recharts; gap result screen (big monthly gap, yearly total,
       month-by-month chart, top 3 cost categories); "See my gap" button on the budget screen
 - [ ] **Sat 2 Jan:** rates.ts + gapCoverage + fitReasons with tests; scholarships screen (rpc, cards,
       deadline chip, "closes N% of your gap", reasons, Save to saved_scholarships, sample badge, "approximate" rate note)

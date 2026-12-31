@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 const LINKS = [
   { to: '/profile', label: 'Profile' },
   { to: '/budget', label: 'Budget' },
+  { to: '/gap', label: 'Gap' },
 ]
 
 /** Top bar for every signed-in screen. */
@@ -19,9 +20,9 @@ export function AppHeader() {
 
   return (
     <header className="border-b border-line">
-      <div className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3">
+      <div className="mx-auto flex max-w-5xl items-center gap-4 px-6 sm:gap-6 py-3">
         <p className="text-xl font-bold text-accent">Mizan</p>
-        <nav className="flex flex-1 gap-5">
+        <nav className="flex flex-1 gap-4 sm:gap-5">
           {LINKS.map(({ to, label }) => (
             <NavLink
               key={to}
@@ -36,7 +37,7 @@ export function AppHeader() {
           type="button"
           onClick={signOut}
           disabled={signingOut}
-          className="min-h-11 cursor-pointer font-semibold text-muted underline-offset-4 hover:text-ink hover:underline"
+          className="min-h-11 cursor-pointer whitespace-nowrap font-semibold text-muted underline-offset-4 hover:text-ink hover:underline"
         >
           {signingOut ? 'Signing out…' : 'Sign out'}
         </button>

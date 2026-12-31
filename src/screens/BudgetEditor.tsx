@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { BudgetList } from '../components/BudgetList'
 import { Button } from '../components/Button'
 import { SampleBadge } from '../components/SampleBadge'
@@ -8,12 +9,13 @@ import {
   CUSTOM,
   newItem,
   saveItems,
+  usesSamplePrices,
   type Budget,
   type BudgetItem,
   type TemplateRow,
 } from '../lib/budget'
 import { computeGap } from '../lib/computeGap'
-import { formatAmount } from '../lib/format'
+import { formatAmount, gapLead, monthName } from '../lib/format'
 
 /** What counts as a change: everything the student can edit. */
 function snapshot(items: BudgetItem[]) {
@@ -21,9 +23,9 @@ function snapshot(items: BudgetItem[]) {
 }
 
 export default function BudgetEditor({ initial, template }: { initial: Budget; template: TemplateRow[] }) {
+  const navigate = useNavigate()
   const [budgetId, setBudgetId] = useState(initial.id)
   const [items, setItems] = useState(initial.items)
-  const [savedAs, setSavedAs] = useState(initial.id ? snapshot(initial.items) : null)
   const [showErrors, setShowErrors] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveFailed, setSaveFailed] = useState(false)
@@ -32,16 +34,10 @@ export default function BudgetEditor({ initial, template }: { initial: Budget; t
   const costs = items.filter((item) => item.kind === 'cost')
   const income = items.filter((item) => item.kind === 'income')
   const nameMissing = items.some((item) => item.category === CUSTOM && !item.label.trim())
-  // The badge stays as long as any cost is still the untouched city price.
-  const usesSample = costs.some((item) => {
-    const row = template.find((candidate) => candidate.category === item.category)
-    return row?.is_sample && item.amount > 0 && item.amount === row.monthly_amount
-  })
-
-  const [year, month] = initial.startMonth.split('-').map(Number)
-  const monthName = (offset: number, options: Intl.DateTimeFormatOptions) =>
-    new Date(year, month - 1 + offset, 1).toLocaleDateString('en-GB', options)
-  const period = [0, initial.months - 1].map((offset) => monthName(offset, { month: 'long', year: 'numeric' }))
+  const usesSample = usesSamplePrices(items, template)
+  const period = [0, initial.months - 1].map((offset) =>
+    monthName(initial.startMonth, offset, { month: 'long', year: 'numeric' }),
+  )
 
   function changeItem(key: string, changes: Partial<BudgetItem>) {
     setItems(items.map((item) => (item.key === key ? { ...item, ...changes } : item)))
@@ -55,30 +51,31 @@ export default function BudgetEditor({ initial, template }: { initial: Budget; t
       setItems([...items, newItem({ kind, category: CUSTOM, label: '', amount: 0, frequency: 'monthly' })]),
   })
 
+  const saved = initial.id !== null && snapshot(items) === snapshot(initial.items)
+
   async function save() {
     setShowErrors(nameMissing)
     setSaveFailed(false)
     if (nameMissing) return
+    if (saved) return navigate('/gap')
 
     setSaving(true)
     try {
       const id = budgetId ?? (await createBudget(initial))
       setBudgetId(id) // kept even if the next step fails, so a retry reuses it
-      const newIds = await saveItems(id, items)
-      setItems((current) => current.map((item) => ({ ...item, id: item.id ?? newIds.get(item.key) })))
-      setSavedAs(snapshot(items))
+      await saveItems(id, items)
+      navigate('/gap') // the gap screen loads what was just saved
     } catch {
       setSaveFailed(true)
+      setSaving(false)
     }
-    setSaving(false)
   }
 
-  const saved = savedAs === snapshot(items)
   let status = ''
   if (saveFailed) status = 'We couldn’t save. Check your connection and try again.'
   else if (showErrors && nameMissing) status = 'One item needs a name.'
   else if (saved) status = 'Saved'
-  else if (savedAs) status = 'Not saved yet'
+  else if (initial.id) status = 'Not saved yet'
 
   return (
     <div className="lg:grid lg:grid-cols-[1fr_20rem] lg:gap-x-16">
@@ -86,7 +83,7 @@ export default function BudgetEditor({ initial, template }: { initial: Budget; t
         <h1 className="text-title font-bold">What goes out, and what comes in?</h1>
         <p className="mt-4 text-lg text-muted">
           {period[0]} to {period[1]}. Yearly amounts are spread over the {initial.months} months. One-off amounts count
-          in {monthName(0, { month: 'long' })}.
+          in {monthName(initial.startMonth, 0)}.
         </p>
 
         <section className="mt-10">
@@ -120,7 +117,7 @@ export default function BudgetEditor({ initial, template }: { initial: Budget; t
           </dl>
           <div className="w-36 shrink-0 lg:w-auto">
             <Button variant="onAccent" onClick={save} disabled={saving}>
-              {saving ? 'Saving…' : 'Save budget'}
+              {saving ? 'Saving…' : saved ? 'See my gap' : 'Save and see my gap'}
             </Button>
           </div>
         </div>
@@ -133,10 +130,9 @@ export default function BudgetEditor({ initial, template }: { initial: Budget; t
 }
 
 function Answer({ gap }: { gap: number }) {
-  const lead = gap > 0 ? 'You are short' : gap < 0 ? 'You have left' : 'You break even'
   return (
     <p>
-      <span className="block lg:text-lg">{lead}</span>
+      <span className="block lg:text-lg">{gapLead(gap)}</span>
       <span className="block text-3xl font-bold tracking-tight tabular-nums lg:my-1 lg:text-6xl">
         {formatAmount(Math.abs(gap))}
       </span>

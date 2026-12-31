@@ -1,32 +1,11 @@
-import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { LoadError } from '../components/LoadError'
-import { loadBudget } from '../lib/budget'
+import { useBudget } from '../lib/useBudget'
 import BudgetEditor from './BudgetEditor'
 
-type Loaded = Awaited<ReturnType<typeof loadBudget>>
-
 export default function Budget({ userId }: { userId: string }) {
-  const [loaded, setLoaded] = useState<Loaded | null>(null)
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let current = true
-    loadBudget(userId).then(
-      (result) => current && setLoaded(result),
-      () => current && setFailed(true),
-    )
-    return () => {
-      current = false
-    }
-  }, [userId, attempt])
-
-  function retry() {
-    setFailed(false)
-    setAttempt(attempt + 1)
-  }
+  const { loaded, failed, retry } = useBudget(userId)
 
   // The starting costs depend on the profile, so that comes first.
   if (loaded && !loaded.budget) return <Navigate to="/profile" replace />
