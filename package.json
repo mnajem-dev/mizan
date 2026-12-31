@@ -1,6 +1,8 @@
 {
   "name": "mizan",
   "private": true,
+  "description": "A student cost planner for Nouakchott: your monthly money gap, and the scholarships that fit you.",
+  "license": "MIT",
   "version": "0.0.0",
   "type": "module",
   "scripts": {
