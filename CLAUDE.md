@@ -41,7 +41,8 @@ their monthly money gap and which scholarships could close it.
   Convert EUR and USD to MRU with one fixed rate per currency in one file (src/lib/rates.ts), each with
   its date and source, labelled "approximate" in the UI. Ask me for the rates and their date; don't guess them.
 - Schema in supabase/migrations. Cost template seed in supabase/seed.sql. Scholarship rows live in
-  migration 20261231120000_scholarships_and_matching.sql (rerunnable, fixed ids). Anyone must be able to
+  migrations 20261231120000_scholarships_and_matching.sql and 20261231140000_split_chinese_scholarship_by_level.sql
+  (rerunnable, fixed ids). Anyone must be able to
   rebuild the database from the repo.
 - UI in English. Laptop browser first (the demo video is recorded there), then check on a phone.
 - Any sample or unconfirmed data shows the "Sample data" badge (SampleBadge component) in the UI.
@@ -120,7 +121,8 @@ a null deadline means "no single fixed date" (it still matches; show "check the 
 - Nouakchott cost template (supabase/seed.sql): 6 categories from combien-coute.net, read 28 Dec 2026,
   is_sample = true, labelled "public price sites, Dec 2026, approximate". (Asking classmates was dropped.)
   Books: my own monthly figure, still to add. Fees: a yearly budget item, not a template row.
-- Scholarships: 9 rows (5 confirmed on official pages, 4 is_sample). Eiffel's 2027 call is closed, so its deadline hides it.
+- Scholarships: 10 rows (5 confirmed on official pages, 5 is_sample). China is split into Licence (row 8) and Master
+  (row 10) by migration 20261231140000. Eiffel's 2027 call is closed, so its deadline hides it.
 - Exchange rates: 1 EUR = 43.29 MRU, 1 USD = 40.88 MRU (Banque Centrale de Mauritanie, 31 Dec 2026), kept only in
   src/lib/rates.ts. The RatesNote component shows source and date on every screen with a converted amount.
 
