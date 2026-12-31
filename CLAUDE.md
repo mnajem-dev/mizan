@@ -65,8 +65,8 @@ their monthly money gap and which scholarships could close it.
 ## Core user flow (one path, under a minute)
 1. Sign in with email and password (a seeded demo account exists for the video), or "Try the demo".
 2. Profile: city, institution, programme, field, level (Licence or Master), year, living situation (with family / renting).
-3. Budget: costs prefilled from the city template (rent, utilities, transport, groceries, lunch out, phone;
-   rent, utilities and groceries are 0 when living with family). The student adds books and yearly fees and edits the rest.
+3. Budget: costs prefilled from the city template (rent, electricity and water, transport, groceries, lunch out, phone;
+   rent, electricity and water, and groceries are 0 when living with family). The student adds books and yearly fees and edits the rest.
    Income: family, scholarship, side job. Each item is monthly, yearly or once.
 4. Gap: "You are short X MRU a month, Y over the academic year", month-by-month chart, biggest cost categories.
 5. Scholarships matching level, field and country, each with amount (in MRU, approximate), deadline,
@@ -154,7 +154,7 @@ Not done yet (in build order):
 - [x] What-if: one change, side-by-side gap (worked out live, not saved)
 - [x] "Try the demo" wired up (throwaway accounts, tested live 31 Dec)
 - [ ] Seeded demo account for the video
-- [ ] Empty, loading and error states on every screen; phone check
+- [x] Empty, loading and error states on every screen; phone check (375px in a browser, not yet on a real phone)
 - [x] README.md at the repo root (supabase/README.md is only the CLI boilerplate): written 31 Dec, still needs the video link
 - [ ] Books figure in the cost template
 
@@ -169,7 +169,7 @@ Not done yet (in build order):
       deadline chip, amount "for living in <country>", reasons, Save to saved_scholarships, sample badge, "approximate" rate note)
 - [x] **Sun 3 Jan:** (done early, 31 Dec) plan screen (status chips); what-if (drop it first if short of time); run the whole flow
       5 times on the live site and fix every bug. **Core frozen tonight**: after this, only fixes and polish.
-- [ ] **Mon 4 Jan:** empty/loading/error states, phone check, sample badges everywhere they apply,
+- [x] **Mon 4 Jan:** (done early, 31 Dec) empty/loading/error states, phone check, sample badges everywhere they apply,
       "Try the demo", README, repo hygiene pass (see Definition of done)
 - [ ] **Tue 5 Jan:** seed the demo account and its data; I rehearse and record a draft video. Fix only what the draft shows.
 - [ ] **Wed 6 Jan:** I update the two exchange rates and their date in src/lib/rates.ts; final checks from the Definition of done; I record the final video and submit on Devpost.
@@ -191,10 +191,10 @@ README.md (repo root):
 
 Repo hygiene:
 - [ ] CI green on `main`; lint, tests and build pass locally
-- [ ] No secrets anywhere in the repo or its history (`git log -p | grep -i -E "service_role|sb_secret"` finds nothing)
-- [ ] No dead code, stray TODOs, console.logs, or placeholder text such as "not connected yet"
-- [ ] package.json description set; a LICENSE (MIT, picked 31 Dec)
-- [ ] Commit history readable: clear messages, no "fix fix" chains
+- [x] No secrets anywhere in the repo or its history (`git log --all -p | grep -E "sb_secret_[A-Za-z0-9]|eyJ[A-Za-z0-9_-]{20}"` finds nothing)
+- [x] No dead code, stray TODOs, console.logs, or placeholder text such as "not connected yet"
+- [x] package.json description set; a LICENSE (MIT, picked 31 Dec)
+- [x] Commit history readable: clear messages, no "fix fix" chains
 
 Deploy checks (I do the dashboard parts; tell me what to check):
 - [ ] Vercel production is on the latest `main` commit and loads signed out

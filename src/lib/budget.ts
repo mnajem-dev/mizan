@@ -53,13 +53,13 @@ export function newItem(item: NewItem): BudgetItem {
 }
 
 /** The academic year we are in. From August on, it is the one starting this October. */
-export function academicStart(today: Date) {
+function academicStart(today: Date) {
   const year = today.getMonth() >= 7 ? today.getFullYear() : today.getFullYear() - 1
   return `${year}-10-01`
 }
 
 /** A first budget: city prices, plus lines the template has no price for, at 0. */
-export function starterItems(template: TemplateRow[], living: Profile['living_situation']): BudgetItem[] {
+function starterItems(template: TemplateRow[], living: Profile['living_situation']): BudgetItem[] {
   const costs = defaultCosts(template, living).map((row): NewItem => ({
     kind: 'cost',
     category: row.category,
