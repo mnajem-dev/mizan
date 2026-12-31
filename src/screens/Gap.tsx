@@ -2,11 +2,12 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { AppHeader } from '../components/AppHeader'
 import { Button } from '../components/Button'
 import { LoadError } from '../components/LoadError'
-import { useBudget } from '../lib/useBudget'
+import { loadBudget } from '../lib/budget'
+import { useLoad } from '../lib/useLoad'
 import GapResult from './GapResult'
 
 export default function Gap({ userId }: { userId: string }) {
-  const { loaded, failed, retry } = useBudget(userId)
+  const { loaded, failed, retry } = useLoad(loadBudget, userId)
   const navigate = useNavigate()
 
   if (loaded && !loaded.budget) return <Navigate to="/profile" replace />

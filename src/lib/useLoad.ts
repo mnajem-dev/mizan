@@ -1,24 +1,21 @@
 import { useEffect, useState } from 'react'
-import { loadBudget } from './budget'
 
-type Loaded = Awaited<ReturnType<typeof loadBudget>>
-
-/** Loads the student's budget for a screen, with a failed state and a retry. */
-export function useBudget(userId: string) {
-  const [loaded, setLoaded] = useState<Loaded | null>(null)
+/** Loads a screen's data for the student, with a failed state and a retry. */
+export function useLoad<T>(load: (userId: string) => Promise<T>, userId: string) {
+  const [loaded, setLoaded] = useState<T | null>(null)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let current = true
-    loadBudget(userId).then(
+    load(userId).then(
       (result) => current && setLoaded(result),
       () => current && setFailed(true),
     )
     return () => {
       current = false
     }
-  }, [userId, attempt])
+  }, [load, userId, attempt])
 
   function retry() {
     setFailed(false)
